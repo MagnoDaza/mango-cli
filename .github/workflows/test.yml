@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - dev
+      - plataforma
 
 jobs:
   installer:
@@ -16,8 +17,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Test installer platform detection
+      - name: Test installer platform and release selection
         run: sh scripts/test-get-cli.sh
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run Go tests
+        run: go test ./...
 
   build:
     runs-on: ubuntu-latest

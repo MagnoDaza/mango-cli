@@ -98,7 +98,7 @@ func ClientUpCmd() *cobra.Command {
 On Windows, only machine clients are supported: --id, --secret, and
 --endpoint must all be passed explicitly. Interactive login isn't
 supported - use the desktop app for that. Without --attach, instead of a
-background process this installs the same service 'pangolin service
+background process this installs the same service 'mango service
 install client' would, with the settings resolved for this run, tails its
 logs, and removes the service again when you press Ctrl+C. --attach only
 works under that service: olm creates its tunnel interface only inside a
@@ -134,7 +134,7 @@ Windows service.`,
 			// standalone olm client (see olm/config.go) for every other
 			// flag not explicitly set on the command line. This lets an
 			// EnvironmentFile written for the olm binary also configure
-			// `pangolin up client` unchanged.
+			// `mango up client` unchanged.
 			if err := applyUpEnvOverrides(cmd); err != nil {
 				return err
 			}
@@ -193,8 +193,8 @@ Windows service.`,
 	cmd.Flags().DurationVar(&opts.PingTimeout, "ping-timeout", 5*time.Second, "Ping `timeout`")
 	cmd.Flags().BoolVar(&opts.Holepunch, "holepunch", true, "Enable holepunching")
 	cmd.Flags().StringVar(&opts.TlsClientCert, "tls-client-cert", "", "TLS client certificate `path`")
-	cmd.Flags().BoolVar(&opts.OverrideDNS, "override-dns", config.DefaultOverrideDNS, "When enabled, the client uses custom DNS servers to resolve internal resources and aliases. This overrides your system's default DNS settings. Queries that cannot be resolved as a Pangolin resource will be forwarded to your configured Upstream DNS Server.")
-	cmd.Flags().BoolVar(&opts.TunnelDNS, "tunnel-dns", config.DefaultTunnelDNS, "When enabled, DNS queries are routed through the tunnel for remote resolution. To ensure queries are tunneled correctly, you must define the DNS server as a Pangolin resource and enter its address as an Upstream DNS Server.")
+	cmd.Flags().BoolVar(&opts.OverrideDNS, "override-dns", config.DefaultOverrideDNS, "When enabled, the client uses custom DNS servers to resolve internal resources and aliases. This overrides your system's default DNS settings. Queries that cannot be resolved as a Mango resource will be forwarded to your configured Upstream DNS Server.")
+	cmd.Flags().BoolVar(&opts.TunnelDNS, "tunnel-dns", config.DefaultTunnelDNS, "When enabled, DNS queries are routed through the tunnel for remote resolution. To ensure queries are tunneled correctly, you must define the DNS server as a Mango resource and enter its address as an Upstream DNS Server.")
 	cmd.Flags().StringSliceVar(&opts.UpstreamDNS, "upstream-dns", []string{}, "List of DNS servers to use for external DNS resolution if overriding system DNS")
 	cmd.Flags().StringSliceVar(&opts.MatchDomains, "match-domains", nil, "FQDN wildcard patterns (e.g. '*.proxy.internal') to check against local records/upstream DNS; queries for non-matching domains go directly to the system's DNS servers (default: match all domains, or the value from config if set)")
 	cmd.Flags().BoolVar(&opts.PreferLocalRoutes, "prefer-local-routes", config.DefaultPreferLocalRoutes, "Add tunnel routes with a high metric so overlapping local/connected routes take precedence (default false)")
@@ -202,8 +202,8 @@ Windows service.`,
 	cmd.Flags().BoolVar(&opts.DisableRelay, "disable-relay", false, "Disable relay connections (default false)")
 	cmd.Flags().BoolVar(&opts.DisableJIT, "disable-jit", false, "Connect to every site when the tunnel comes up instead of one at a time on first use. Use this for batch work across many sites; by default the server connects sites just in time once a client has more sites than the organization's limit (default false)")
 	cmd.Flags().BoolVar(&opts.SubnetRouter, "subnet-router", false, "Enable this client to act as a subnet router: traffic forwarded from the local network is NATed to this client's own tunnel IP before going out over the tunnel. Linux only, requires CAP_NET_ADMIN. (default false)")
-	cmd.Flags().StringVar(&opts.ExitNode, "exit-node", "", "Exit node `NICE-ID` to route all traffic through for this connection, overriding the exit node saved by 'pangolin select exit-node'. Requires being logged in")
-	cmd.Flags().IntSliceVar(&opts.GatewaySiteIDs, "exit-node-site-ids", nil, "Site IDs to route all traffic through as an exit node (default: the exit node saved by 'pangolin select exit-node', if any). Requires --exit-node-resource-id")
+	cmd.Flags().StringVar(&opts.ExitNode, "exit-node", "", "Exit node `NICE-ID` to route all traffic through for this connection, overriding the exit node saved by 'mango select exit-node'. Requires being logged in")
+	cmd.Flags().IntSliceVar(&opts.GatewaySiteIDs, "exit-node-site-ids", nil, "Site IDs to route all traffic through as an exit node (default: the exit node saved by 'mango select exit-node', if any). Requires --exit-node-resource-id")
 	cmd.Flags().IntVar(&opts.GatewaySiteResourceID, "exit-node-resource-id", 0, "ID of the exit node resource the --exit-node-site-ids belong to, so changes to that resource are applied while connected")
 	cmd.MarkFlagsMutuallyExclusive("exit-node", "exit-node-site-ids")
 	cmd.MarkFlagsMutuallyExclusive("exit-node", "exit-node-resource-id")
@@ -475,7 +475,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 		if state := companion.StateFromContext(cmd.Context()); state.Enabled {
 			err := fmt.Errorf("companion mode is enabled, so connect from %s", state.ProviderName)
 			logger.Error("Error: %v", err)
-			logger.Info("To run the tunnel from the CLI, pass --id and --secret, or run 'pangolin companion disable'.")
+			logger.Info("To run the tunnel from the CLI, pass --id and --secret, or run 'mango companion disable'.")
 			return err
 		}
 	}
@@ -496,7 +496,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 
 	credentialsFromKeyring := olmID == "" && olmSecret == ""
 
-	// Set when we were spawned by a parent `pangolin up` that has already
+	// Set when we were spawned by a parent `mango up` that has already
 	// resolved settings and forwarded them as flags.
 	isSubprocess := os.Getenv("PANGOLIN_SUBPROCESS") == "1"
 
@@ -507,7 +507,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 	} else if credentialsFromKeyring {
 		activeAccount, err := accountStore.ActiveAccount()
 		if err != nil {
-			logger.Error("Error: %v. Run `pangolin login` to login", err)
+			logger.Error("Error: %v. Run `mango login` to login", err)
 			return err
 		}
 		endpoint = activeAccount.Host
@@ -547,7 +547,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 	if credentialsFromKeyring {
 		activeAccount, err := accountStore.ActiveAccount()
 		if err != nil {
-			logger.Error("Error: %v. Run `pangolin login` to login", err)
+			logger.Error("Error: %v. Run `mango login` to login", err)
 			return err
 		}
 
@@ -590,7 +590,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 		if activeAccount.OrgID == "" {
 			err := errors.New("organization not selected")
 			logger.Error("Error: %v", err)
-			logger.Info("Run `pangolin select org` to select an organization or pass --org [id] to the command")
+			logger.Info("Run `mango select org` to select an organization or pass --org [id] to the command")
 			return err
 		}
 
@@ -675,7 +675,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 	// Handle detached mode - subprocess self without --attach flag
 	// Skip detached mode if we're a subprocess spawned by the parent process
 	// We use an environment variable to detect this, rather than checking if running as root,
-	// because the user might run "sudo pangolin up" directly and still expect the TUI
+	// because the user might run "sudo mango up" directly and still expect the TUI
 	if !opts.Attached && !isSubprocess {
 		executable, err := os.Executable()
 		if err != nil {
@@ -690,7 +690,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 
 		if runtime.GOOS == "windows" {
 			// Windows runs the tunnel under the client service, which
-			// starts `pangolin up client --attach` with these args. The
+			// starts `mango up client --attach` with these args. The
 			// credentials go in the service environment, not the args.
 			if err := runWindowsMachineClient(olmID, olmSecret, forwardArgs); err != nil {
 				logger.Error("Error: %v", err)
@@ -886,7 +886,7 @@ func clientUpMain(cmd *cobra.Command, opts *ClientUpCmdOpts, extraArgs []string)
 		Version:    versionpkg.Version,
 		Agent:      defaultAgent,
 		OlmVersion: versionpkg.OlmVersionOverride,
-		// Spawn the pangolin binary itself in watchdog mode after a DNS
+		// Spawn the mango binary itself in watchdog mode after a DNS
 		// override is installed. The watchdog will reset DNS if this
 		// process dies before it can restore the original configuration.
 		WatchdogSubcommand: []string{"watchdog"},

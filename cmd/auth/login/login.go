@@ -86,7 +86,7 @@ func loginWithWeb(hostname string, sessionCookieName string, knownEmail string) 
 
 	// Request device code
 	startReq := api.DeviceWebAuthStartRequest{
-		ApplicationName: "Pangolin CLI",
+		ApplicationName: "Mango CLI",
 		DeviceName:      deviceName,
 	}
 
@@ -195,8 +195,8 @@ func LoginCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "login [hostname]",
-		Short: "Login to Pangolin",
-		Long:  "Log in to your Pangolin server. Provide a hostname or follow the prompts.",
+		Short: "Login to Mango",
+		Long:  "Log in to your Mango server. Provide a hostname or follow the prompts.",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if err := cobra.MaximumNArgs(1)(cmd, args); err != nil {
 				return err
@@ -307,7 +307,7 @@ func loginMain(cmd *cobra.Command, opts *LoginCmdOpts) error {
 		form := huh.NewForm(
 			huh.NewGroup(
 				huh.NewInput().
-					Title("Enter your Pangolin server URL").
+					Title("Enter your Mango server URL").
 					Placeholder("https://your-instance.example.com").
 					Value(&hostname).
 					Validate(func(input string) error {

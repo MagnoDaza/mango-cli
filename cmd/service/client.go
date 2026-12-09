@@ -35,7 +35,7 @@ immediately.
 
 Intended for machine clients (--id/--secret), which don't have an
 interactively logged-in user to restart them. The service runs
-'pangolin up client --attach' on every platform (on Windows inside the
+'mango up client --attach' on every platform (on Windows inside the
 service process itself).`,
 		Run: func(cmd *cobra.Command, args []string) {
 			envVars := map[string]string{
@@ -49,8 +49,8 @@ service process itself).`,
 
 			spec := svcmgr.Spec{
 				Name:        clientServiceName,
-				DisplayName: "Pangolin Client",
-				Description: "Runs 'pangolin up client' persistently in the background",
+				DisplayName: "Mango Client",
+				Description: "Runs 'mango up client' persistently in the background",
 				// Args is the command the service supervisor runs
 				// (--attach runs in the foreground under its control, no
 				// self-detaching subprocess/TUI). Credentials always come
@@ -66,13 +66,13 @@ service process itself).`,
 			}
 
 			logger.Success("Installed and started the %s service", clientServiceName)
-			logger.Info("Check status with 'pangolin service status client' or follow logs with 'pangolin service logs client -f'")
+			logger.Info("Check status with 'mango service status client' or follow logs with 'mango service logs client -f'")
 		},
 	}
 
 	cmd.Flags().StringVar(&opts.ID, "id", "", "Client ID")
 	cmd.Flags().StringVar(&opts.Secret, "secret", "", "Client secret")
-	cmd.Flags().StringVar(&opts.Endpoint, "endpoint", "", "Pangolin server endpoint")
+	cmd.Flags().StringVar(&opts.Endpoint, "endpoint", "", "Mango server endpoint")
 	cmd.Flags().StringVar(&opts.OrgID, "org", "", "Organization ID")
 	cmd.MarkFlagRequired("id")
 	cmd.MarkFlagRequired("secret")

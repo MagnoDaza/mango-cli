@@ -11,11 +11,11 @@ import (
 	"golang.org/x/sys/windows/svc"
 )
 
-// runWindowsMachineClient is `pangolin up client` without --attach on
+// runWindowsMachineClient is `mango up client` without --attach on
 // Windows. Instead of a detached subprocess it installs the client service,
-// the same one `pangolin service install client` installs, tails its logs
+// the same one `mango service install client` installs, tails its logs
 // so the command still feels like it runs the tunnel, and removes the
-// service again on Ctrl+C. The service runs `pangolin up client --attach`
+// service again on Ctrl+C. The service runs `mango up client --attach`
 // with upArgs, the settings this run resolved; the credentials go in the
 // service environment so they don't show up in Task Manager.
 func runWindowsMachineClient(id, secret string, upArgs []string) error {
@@ -26,8 +26,8 @@ func runWindowsMachineClient(id, secret string, upArgs []string) error {
 
 	spec := svcmgr.Spec{
 		Name:        svcmgr.ClientServiceName,
-		DisplayName: "Pangolin Client",
-		Description: "Runs 'pangolin up client' persistently in the background",
+		DisplayName: "Mango Client",
+		Description: "Runs 'mango up client' persistently in the background",
 		Args:        append([]string{"up", "client", "--attach"}, upArgs...),
 		EnvVars:     envVars,
 	}
@@ -38,7 +38,7 @@ func runWindowsMachineClient(id, secret string, upArgs []string) error {
 
 	logger.Success("Installed and started the %s service", svcmgr.ClientServiceName)
 	logger.Info("Press Ctrl+C to stop and remove the service.")
-	logger.Info("Use the pangolin service install client command to make it run permanently.")
+	logger.Info("Use the mango service install client command to make it run permanently.")
 
 	// Follow blocks until interrupted (Ctrl+C/SIGTERM, handled internally
 	// by TailFile) or the log file otherwise disappears out from under it -
@@ -66,7 +66,7 @@ func requireWindowsService() error {
 		return fmt.Errorf("could not check whether this is a Windows service: %w", err)
 	}
 	if !isService {
-		return errors.New("on Windows, --attach only works under the client service; run without --attach, or use 'pangolin service install client'")
+		return errors.New("on Windows, --attach only works under the client service; run without --attach, or use 'mango service install client'")
 	}
 	return nil
 }

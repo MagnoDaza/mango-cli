@@ -57,7 +57,7 @@ func (o OrgConfig) IsEmpty() bool {
 		o.ExitNodeTakesPrecedence == nil && o.MTU == nil && o.ExitNodeResourceID == nil
 }
 
-// UpConfig holds persistent defaults for pangolin up DNS-related flags.
+// UpConfig holds persistent defaults for mango up DNS-related flags.
 // Pointer bools distinguish unset from explicitly false.
 type UpConfig struct {
 	TunnelDNS   *bool    `mapstructure:"tunnel_dns" json:"tunnel_dns,omitempty"`
@@ -67,14 +67,14 @@ type UpConfig struct {
 	// MatchDomains lists FQDN wildcard patterns (using * and ? wildcards, e.g.
 	// "*.proxy.internal") that olm should check against local records/upstream
 	// DNS. Queries for domains that don't match any pattern are sent directly to
-	// the host's system DNS servers. Used as the default for `pangolin up`'s
+	// the host's system DNS servers. Used as the default for `mango up`'s
 	// --match-domains flag when the flag isn't passed explicitly. Empty means
 	// match every domain (the feature is disabled).
 	MatchDomains []string `mapstructure:"match_domains_dns" json:"match_domains_dns"`
 
 	// PreferLocalRoutes, when enabled, adds tunnel routes with a high metric so
 	// overlapping local/connected routes take precedence over the VPN route to
-	// the same destination. Used as the default for `pangolin up`'s
+	// the same destination. Used as the default for `mango up`'s
 	// --prefer-local-routes flag when the flag isn't passed explicitly.
 	// Defaults to false.
 	PreferLocalRoutes *bool `mapstructure:"prefer_local_routes" json:"prefer_local_routes,omitempty"`
@@ -82,12 +82,12 @@ type UpConfig struct {
 	// ExitNodeTakesPrecedence, when enabled, stops routes from being added
 	// for individual resources and stops their aliases from being resolved,
 	// so all traffic is sent through the exit node instead of directly to
-	// resources. Used as the default for `pangolin up`'s
+	// resources. Used as the default for `mango up`'s
 	// --exit-node-takes-precedence flag when the flag isn't passed
 	// explicitly. Defaults to false.
 	ExitNodeTakesPrecedence *bool `mapstructure:"exit_node_takes_precedence" json:"exit_node_takes_precedence,omitempty"`
 
-	// MTU is the tunnel MTU. Used as the default for `pangolin up`'s --mtu flag
+	// MTU is the tunnel MTU. Used as the default for `mango up`'s --mtu flag
 	// when the flag isn't passed explicitly.
 	MTU *int `mapstructure:"mtu" json:"mtu,omitempty"`
 }
@@ -99,7 +99,7 @@ type CompanionAppDataDirs struct {
 	Linux   string `mapstructure:"linux" json:"linux,omitempty"`
 }
 
-// ConfigOptions is the registry of keys supported by pangolin config get/set/list.
+// ConfigOptions is the registry of keys supported by mango config get/set/list.
 var ConfigOptions = []string{
 	"log_level",
 	"disable_update_check",
@@ -115,7 +115,7 @@ var ConfigOptions = []string{
 }
 
 // OrgConfigOptions is the registry of keys that can be set per org with
-// pangolin config set --org. up.exit_node_resource_id is only valid per org.
+// mango config set --org. up.exit_node_resource_id is only valid per org.
 var OrgConfigOptions = []string{
 	"up.tunnel_dns",
 	"up.upstream_dns",

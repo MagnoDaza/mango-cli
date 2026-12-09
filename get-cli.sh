@@ -1,9 +1,9 @@
 #!/bin/sh
 
-# Get Pangolin - Install an upstream GitHub release
+# Get Mango - Install a GitHub release
 # Usage: sh ./get-cli.sh
 #
-# Options (e.g. `sh ./get-cli.sh --version 0.21.0`):
+# Options (e.g. `sh ./get-cli.sh --version v1.2.3`):
 #   --version <version>  Install a specific release instead of the latest.
 #                        Can also be set with PANGOLIN_CLI_VERSION.
 #   --path <file>        Install to this exact path.
@@ -17,7 +17,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # GitHub repository info
-REPO="fosrl/cli"
+REPO="MagnoDaza/mango-cli"
 RELEASE_API_URL="https://api.github.com/repos/${REPO}/releases"
 
 # Output helpers
@@ -43,7 +43,7 @@ cleanup() {
         rm -rf "$TMP_DIR"
     fi
 }
-trap cleanup EXIT
+trap cleanup 0
 trap 'exit 1' INT TERM
 
 # Fetch the GitHub release metadata for the selected release, if available.
@@ -125,39 +125,27 @@ detect_platform() {
         Linux*) os="linux" ;;
         Darwin*) os="darwin" ;;
         MINGW*|MSYS*|CYGWIN*) os="windows" ;;
-        FreeBSD*) os="freebsd" ;;
         *) print_error "Unsupported OS: $(uname -s)"; exit 1 ;;
     esac
 
     case "$(uname -m)" in
         x86_64|amd64) arch="amd64" ;;
         arm64|aarch64) arch="arm64" ;;
-        armv6l)
-            if [ "$os" = "linux" ]; then
-                arch="arm32v6"
-            else
-                arch="arm64"
-            fi
-            ;;
-        armv7l)
-            if [ "$os" = "linux" ]; then
-                arch="arm32"
-            else
-                arch="arm64"
-            fi
-            ;;
-        riscv64)
-            if [ "$os" = "linux" ]; then
-                arch="riscv64"
-            else
-                print_error "RISC-V only supported on Linux"
-                exit 1
-            fi
-            ;;
+        armv6l) arch="arm32v6" ;;
+        armv7l) arch="arm32" ;;
+        riscv64) arch="riscv64" ;;
         *) print_error "Unsupported architecture: $(uname -m)"; exit 1 ;;
     esac
 
-    printf '%s_%s' "$os" "$arch"
+    case "${os}_${arch}" in
+        linux_*|darwin_amd64|darwin_arm64|windows_amd64)
+            printf '%s_%s' "$os" "$arch"
+            ;;
+        *)
+            print_error "No Mango release for ${os}/${arch}"
+            exit 1
+            ;;
+    esac
 }
 
 # Determine installation directory (default fallback)
@@ -210,14 +198,15 @@ parse_args() {
 # Set VERSION and BASE_URL for a requested release or GitHub's latest release.
 resolve_release() {
     if [ -n "$REQUESTED_VERSION" ]; then
-        VERSION=$(printf '%s' "$REQUESTED_VERSION" | sed 's/^v//')
+        VERSION=${REQUESTED_VERSION#v}
         case "$VERSION" in
             ""|*[!0-9A-Za-z.+-]*)
                 print_error "Invalid version: ${REQUESTED_VERSION}"
                 exit 1
                 ;;
         esac
-        print_status "Requested version: v${VERSION}"
+        VERSION="v${VERSION}"
+        print_status "Requested version: ${VERSION}"
         BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
         fetch_release_info "tags/${VERSION}"
         return
@@ -226,7 +215,7 @@ resolve_release() {
     fetch_release_info latest
     VERSION=$(release_info_version)
     if [ -n "$VERSION" ]; then
-        print_status "Latest version: v${VERSION}"
+        print_status "Latest version: ${VERSION}"
         BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
     else
         RELEASE_INFO=""
@@ -243,14 +232,14 @@ dir_in_path() {
     esac
 }
 
-# Detect an existing pangolin binary location.
+# Detect an existing mango binary location.
 # Tries unprivileged which first, then sudo which (for binaries only visible to root).
 # Returns the full path of the binary, or empty string if not found.
 detect_existing_binary() {
     existing=""
 
     # Try unprivileged which first
-    existing=$(command -v pangolin 2>/dev/null || true)
+    existing=$(command -v mango 2>/dev/null || true)
     if [ -n "$existing" ]; then
         printf '%s' "$existing"
         return
@@ -258,7 +247,7 @@ detect_existing_binary() {
 
     # Try sudo which — some installations land in paths only root can see in $PATH
     if command -v sudo >/dev/null 2>&1; then
-        existing=$(sudo which pangolin 2>/dev/null || true)
+        existing=$(sudo which mango 2>/dev/null || true)
         if [ -n "$existing" ]; then
             printf '%s' "$existing"
             return
@@ -325,19 +314,19 @@ restore_selinux_context() {
     fi
 }
 
-# Download and install Pangolin
-install_pangolin() {
+# Download and install Mango
+install_mango() {
     platform="$1"
     install_dir="$2"
     sudo_cmd="$3"
     custom_path="$4"
-    asset_name="pangolin-cli_${platform}"
-    final_name="pangolin"
+    asset_name="mango-cli_${platform}"
+    final_name="mango"
 
     case "$platform" in
         *windows*)
             asset_name="${asset_name}.exe"
-            final_name="pangolin.exe"
+            final_name="mango.exe"
             ;;
     esac
 
@@ -352,7 +341,7 @@ install_pangolin() {
         final_path="${install_dir}/${final_name}"
     fi
 
-    print_status "Downloading Pangolin from ${download_url}"
+    print_status "Downloading Mango from ${download_url}"
 
     if command -v curl >/dev/null 2>&1; then
         curl -fsSL "$download_url" -o "$temp_file" || download_failed=1
@@ -382,7 +371,7 @@ install_pangolin() {
 
     restore_selinux_context "$final_path" "$sudo_cmd"
 
-    print_status "Pangolin installed to ${final_path}"
+    print_status "Mango installed to ${final_path}"
 
     # Check if install directory is in PATH
     if ! dir_in_path "$install_dir"; then
@@ -401,9 +390,9 @@ verify_installation() {
         *windows*) exe_suffix=".exe" ;;
     esac
 
-    pangolin_path="${install_dir}/pangolin${exe_suffix}"
+    mango_path="${install_dir}/mango${exe_suffix}"
 
-    if [ -x "$pangolin_path" ]; then
+    if [ -x "$mango_path" ]; then
         print_status "Installation successful!"
         return 0
     else
@@ -425,14 +414,14 @@ main() {
     fi
 
     if [ -n "$CUSTOM_PATH" ]; then
-        print_status "Installing Pangolin to ${CUSTOM_PATH}..."
+        print_status "Installing Mango to ${CUSTOM_PATH}..."
     else
-        print_status "Installing Pangolin..."
+        print_status "Installing Mango..."
     fi
 
     resolve_release
 
-    TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pangolin-cli.XXXXXX")
+    TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/mango-cli.XXXXXX")
 
     PLATFORM=$(detect_platform)
     print_status "Detected platform: ${PLATFORM}"
@@ -444,7 +433,7 @@ main() {
         # Try to find an existing installation so we update the right place
         EXISTING_BINARY=$(detect_existing_binary)
         if [ -n "$EXISTING_BINARY" ]; then
-            print_status "Found existing Pangolin binary at ${EXISTING_BINARY}"
+            print_status "Found existing Mango binary at ${EXISTING_BINARY}"
             CUSTOM_PATH="$EXISTING_BINARY"
             INSTALL_DIR=$(dirname "$EXISTING_BINARY")
             print_status "Will update existing installation at ${INSTALL_DIR}"
@@ -461,19 +450,19 @@ main() {
         print_status "Root privileges required for installation to ${INSTALL_DIR}"
     fi
 
-    install_pangolin "$PLATFORM" "$INSTALL_DIR" "$SUDO_CMD" "$CUSTOM_PATH"
+    install_mango "$PLATFORM" "$INSTALL_DIR" "$SUDO_CMD" "$CUSTOM_PATH"
 
     if [ -n "$CUSTOM_PATH" ]; then
         if [ -x "$CUSTOM_PATH" ]; then
             print_status "Installation successful!"
-            print_status "Pangolin is ready to use!"
+            print_status "Mango is ready to use!"
         else
             print_error "Installation failed. Binary not found or not executable at ${CUSTOM_PATH}."
             exit 1
         fi
     elif verify_installation "$INSTALL_DIR"; then
-        print_status "Pangolin is ready to use!"
-        print_status "Run 'pangolin --help' to get started."
+        print_status "Mango is ready to use!"
+        print_status "Run 'mango --help' to get started."
     else
         exit 1
     fi

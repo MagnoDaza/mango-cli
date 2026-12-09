@@ -79,8 +79,8 @@ any that are set override the file's values.`,
 
 			spec := svcmgr.Spec{
 				Name:        siteServiceName,
-				DisplayName: "Pangolin Site (Newt)",
-				Description: "Runs 'pangolin up site' persistently in the background",
+				DisplayName: "Mango Site (Newt)",
+				Description: "Runs 'mango up site' persistently in the background",
 				Args:        []string{"up", "site"},
 				EnvVars:     envVars,
 			}
@@ -91,16 +91,16 @@ any that are set override the file's values.`,
 			}
 
 			logger.Success("Installed and started the %s service", siteServiceName)
-			logger.Info("Check status with 'pangolin service status site' or follow logs with 'pangolin service logs site -f'")
+			logger.Info("Check status with 'mango service status site' or follow logs with 'mango service logs site -f'")
 		},
 	}
 
 	cmd.Flags().StringVar(&opts.ID, "id", "", "Site ID (required unless --config-file is set)")
 	cmd.Flags().StringVar(&opts.Secret, "secret", "", "Site secret (required unless --config-file is set)")
-	cmd.Flags().StringVar(&opts.Endpoint, "endpoint", "", "Pangolin server endpoint (required unless --config-file is set)")
-	cmd.Flags().StringVar(&opts.ConfigFile, "config-file", "", "Path to a newt config file passed through to 'pangolin up site'")
+	cmd.Flags().StringVar(&opts.Endpoint, "endpoint", "", "Mango server endpoint (required unless --config-file is set)")
+	cmd.Flags().StringVar(&opts.ConfigFile, "config-file", "", "Path to a newt config file passed through to 'mango up site'")
 	cmd.Flags().BoolVar(&opts.DisableClients, "disable-clients", false, "Disable accepting client connections")
-	cmd.Flags().BoolVar(&opts.DisableSSH, "disable-ssh", false, "Disable Pangolin SSH")
+	cmd.Flags().BoolVar(&opts.DisableSSH, "disable-ssh", false, "Disable Mango SSH")
 
 	return cmd
 }

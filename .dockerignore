@@ -1,9 +1,9 @@
 .gitignore
 .dockerignore
-pangolin-cli
+mango
 *.json
 README.md
 Makefile
 public/
 LICENSE
-CONTRIBUTING.md
+NOTICE

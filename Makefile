@@ -1,6 +1,6 @@
 .PHONY: all build clean install docs docker-build docker-build-release
 
-BINARY_NAME=pangolin
+BINARY_NAME=mango$(shell go env GOEXE)
 OUTPUT_DIR=bin
 
 VERSION ?= dev
@@ -23,7 +23,16 @@ clean:
 
 install: build
 	@echo "Installing $(BINARY_NAME)..."
-	@go install -ldflags "$(LDFLAGS)" .
+	@destination=$$(go env GOBIN); \
+	if [ -z "$$destination" ]; then \
+		gopath=$$(go env GOPATH); \
+		case "$$(go env GOHOSTOS)" in \
+			windows) gopath=$${gopath%%;*} ;; \
+			*) gopath=$${gopath%%:*} ;; \
+		esac; \
+		destination="$$gopath/bin"; \
+	fi; \
+	mkdir -p "$$destination" && cp "$(OUTPUT_DIR)/$(BINARY_NAME)" "$$destination/$(BINARY_NAME)"
 
 docs:
 	@echo "Generating markdown documentation (linux)..."
@@ -36,7 +45,7 @@ endif
 	@echo "Documentation generated in docs/"
 
 docker-build:
-	docker build -t fosrl/pangolin-cli:latest .
+	docker build -t ghcr.io/magnodaza/mango-cli:latest .
 
 docker-build-release:
 	@if [ -z "$(tag)" ]; then \
@@ -45,8 +54,8 @@ docker-build-release:
 	fi
 	docker buildx build . \
 		--platform linux/arm/v7,linux/arm64,linux/amd64 \
-		-t fosrl/pangolin-cli:latest \
-		-t fosrl/pangolin-cli:$(tag) \
+		-t ghcr.io/magnodaza/mango-cli:latest \
+		-t ghcr.io/magnodaza/mango-cli:$(tag) \
 		-f Dockerfile \
 		--push
 
@@ -67,25 +76,25 @@ go-build-release: \
     go-build-release-windows-amd64
 
 go-build-release-linux-arm64:
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_linux_arm64
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_linux_arm64
 
 go-build-release-linux-arm32-v7:
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_linux_arm32
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_linux_arm32
 
 go-build-release-linux-arm32-v6:
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=6 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_linux_arm32v6
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=6 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_linux_arm32v6
 
 go-build-release-linux-amd64:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_linux_amd64
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_linux_amd64
 
 go-build-release-linux-riscv64:
-	CGO_ENABLED=0 GOOS=linux GOARCH=riscv64 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_linux_riscv64
+	CGO_ENABLED=0 GOOS=linux GOARCH=riscv64 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_linux_riscv64
 
 go-build-release-darwin-arm64:
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_darwin_arm64
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_darwin_arm64
 
 go-build-release-darwin-amd64:
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_darwin_amd64
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_darwin_amd64
 
 go-build-release-windows-amd64:
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o bin/pangolin-cli_windows_amd64.exe
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o bin/mango-cli_windows_amd64.exe

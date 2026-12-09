@@ -67,15 +67,15 @@ func companionModeIntroLines(cfg *config.Config) []string {
 	clientName := companion.PlatformProviderName()
 
 	lines := []string{
-		"Pangolin CLI now uses companion mode with " + clientName + ".",
+		"Mango CLI now uses companion mode with " + clientName + ".",
 		"Login, logout, and account, organization, or exit node changes are managed in " + clientName + ".",
 	}
 	if companion.RequiredDesktopAppVersion() != "" {
 		lines = append(lines, "Requires "+clientName+" version "+companion.RequiredDesktopAppVersion()+" or later.")
 	}
-	lines = append(lines, "Run 'pangolin companion status' for details.")
+	lines = append(lines, "Run 'mango companion status' for details.")
 	if cfg.CompanionModeEnabled() {
-		lines = append(lines, "To use standalone CLI authentication, run 'pangolin companion disable'.")
+		lines = append(lines, "To use standalone CLI authentication, run 'mango companion disable'.")
 	}
 	return lines
 }

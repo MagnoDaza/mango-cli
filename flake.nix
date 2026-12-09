@@ -1,5 +1,5 @@
 {
-  description = "pangolin-cli - a VPN client for pangolin";
+  description = "Mango CLI and VPN client";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -19,8 +19,8 @@
       system: let
         pkgs = pkgsFor system;
       in rec {
-        pangolin-cli = pkgs.buildGoModule (finalAttrs: {
-          pname = "pangolin-cli";
+        mango-cli = pkgs.buildGoModule (finalAttrs: {
+          pname = "mango-cli";
           version = "0.24.1";
           src = ./.;
 
@@ -32,16 +32,20 @@
             "-X github.com/fosrl/cli/internal/version.Version=${finalAttrs.version}"
           ];
 
+          postInstall = ''
+            mv "$out/bin/cli" "$out/bin/mango"
+          '';
+
           meta = with pkgs.lib; {
-            description = "A VPN client for pangolin";
-            homepage = "https://github.com/fosrl/cli";
-            license = licenses.unfree;
+            description = "Mango CLI and VPN client";
+            homepage = "https://github.com/MagnoDaza/mango-cli";
+            license = licenses.agpl3Only;
             maintainers = [];
-            mainProgram = "pangolin-cli";
+            mainProgram = "mango";
           };
         });
 
-        default = pangolin-cli;
+        default = mango-cli;
       }
     );
 

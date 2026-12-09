@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MSI installer for the Mango CLI (WiX v4+ schema).
+  Build with scripts\build-msi.bat, or directly:
+    wix build -arch x64 -d Version=X.Y.Z -d BuildDir=bin -o bin/mango-cli_windows_installer.msi mango-cli.wxs
+  Version must be numeric (X.Y.Z); drop any -rc.N suffix.
+  Requires bin/mango-cli_windows_amd64.exe and third_party/wintun/amd64/wintun.dll.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Mango CLI"
+           Language="1033"
+           Version="$(var.Version)"
+           Manufacturer="Mango"
+           UpgradeCode="96F4CCF0-7F1B-4C3D-82D3-CD575D11AD79"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="mango-cli">
+        <Component Id="MangoCli" Guid="871CDE07-6A18-4D21-83F2-179CD4A5A40C">
+          <File Id="MangoCliExe"
+                Source="$(var.BuildDir)/mango-cli_windows_amd64.exe"
+                Name="mango.exe"
+                KeyPath="yes" />
+          <Environment Id="MangoCliPath"
+                       Name="PATH"
+                       Value="[INSTALLFOLDER]"
+                       Part="last"
+                       Action="set"
+                       System="yes" />
+        </Component>
+        <Component Id="WintunDll" Guid="CA8B3211-A80F-42DB-A8AF-7D7CBCFA4EF5">
+          <File Id="WintunDll"
+                Source="third_party/wintun/amd64/wintun.dll"
+                Name="wintun.dll"
+                KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="mango-cli">
+        <Component Id="StartMenuShortcut" Guid="C38FAF59-1763-4E3C-9519-240903423238">
+          <Shortcut Id="StartMenuShortcut"
+                    Name="mango-cli"
+                    Description="Mango CLI"
+                    Target="[INSTALLFOLDER]mango.exe"
+                    Icon="ProductIcon" />
+          <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
+          <RegistryValue Root="HKCU"
+                         Key="Software\Mango\MangoCLI"
+                         Name="StartMenuShortcut"
+                         Type="integer"
+                         Value="1"
+                         KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="ProductFeature" Title="mango-cli" Level="1">
+      <ComponentRef Id="MangoCli" />
+      <ComponentRef Id="WintunDll" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <Icon Id="ProductIcon" SourceFile="icons/icon-orange.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
+  </Package>
+</Wix>

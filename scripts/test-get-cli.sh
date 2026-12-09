@@ -35,13 +35,47 @@ check_platform Linux amd64 linux_amd64
 check_platform Linux riscv64 linux_riscv64
 check_platform Darwin arm64 darwin_arm64
 check_platform Darwin x86_64 darwin_amd64
-check_platform FreeBSD amd64 freebsd_amd64
 check_platform MINGW64_NT-10.0 x86_64 windows_amd64
 
-test_os=Linux
-test_arch=unsupported
-if (detect_platform) >/dev/null 2>&1; then
-    printf 'FAIL: unsupported architecture was accepted\n' >&2
-    exit 1
-fi
-printf 'PASS: unsupported architecture is rejected\n'
+check_unsupported() {
+    test_os=$1
+    test_arch=$2
+    if (detect_platform) >/dev/null 2>&1; then
+        printf 'FAIL: unsupported platform was accepted: %s/%s\n' "$test_os" "$test_arch" >&2
+        exit 1
+    fi
+    printf 'PASS: unsupported platform is rejected: %s/%s\n' "$test_os" "$test_arch"
+}
+
+check_unsupported Linux unsupported
+check_unsupported FreeBSD amd64
+check_unsupported MINGW64_NT-10.0 arm64
+check_unsupported Darwin armv7l
+
+fetch_release_info() {
+    release_path=$1
+    RELEASE_INFO='{
+  "tag_name": "v1.2.3",
+  "assets": [
+    {
+      "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "browser_download_url": "https://github.com/MagnoDaza/mango-cli/releases/download/v1.2.3/mango-cli_linux_amd64"
+    }
+  ]
+}'
+}
+
+check_release() {
+    REQUESTED_VERSION=$1
+    resolve_release >/dev/null
+    if [ "$VERSION" != v1.2.3 ] || [ "$release_path" != "$2" ] ||
+        [ "$(release_info_digest mango-cli_linux_amd64)" != 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef ]; then
+        printf 'FAIL: release tag or asset digest could not be resolved for %s\n' "${1:-latest}" >&2
+        exit 1
+    fi
+    printf 'PASS: tag and asset digest resolved for %s\n' "${1:-latest}"
+}
+
+check_release '' latest
+check_release 1.2.3 tags/v1.2.3
+check_release v1.2.3 tags/v1.2.3

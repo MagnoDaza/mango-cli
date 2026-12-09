@@ -1,24 +1,13 @@
-# [Pangolin](https://pangolin.net) CLI
+# Mango CLI
 
-This is the official Pangolin CLI tool.
+`mango` es la herramienta de línea de comandos de Mango. Permite gestionar cuentas y recursos, y abrir conexiones como cliente o desde un sitio.
 
-Since there isn't an official GUI application for Linux, this CLI serves as the official Pangolin client for Linux devices.
+Es una bifurcación independiente de [fosrl/cli](https://github.com/fosrl/cli), desarrollado por Fossorial, Inc. El código se distribuye conforme a la licencia [AGPL-3.0](LICENSE). Mango no está afiliado a Fossorial.
 
-This client can be used with both:
+## Compilar e instalar
 
-- [Pangolin Cloud](https://app.pangolin.net/auth/signup) - Quickest and easiest way to get started using Pangolin.
-- [Self-hosted Pangolin](https://docs.pangolin.net/self-host/quick-install) - Fully self-hosted Community and Enterprise editions of Pangolin.
+Con Go y Make instalados, ejecuta `make build`. El ejecutable queda en `bin/mango` (`bin/mango.exe` en Windows). Ejecuta `./bin/mango --help` para ver los comandos.
 
-## Build the fork
+Las [publicaciones de Mango CLI](https://github.com/MagnoDaza/mango-cli/releases) incluyen los binarios y el instalador MSI para Windows. También puedes ejecutar `sh ./get-cli.sh` o usar la imagen `ghcr.io/magnodaza/mango-cli`.
 
-```bash
-make build
-```
-
-The executable is written to `bin/pangolin`.
-
-- [All Versions](https://github.com/fosrl/cli/releases) - The releases section of this repository contains release notes and download artifacts for the latest version and all older versions.
-
-## Documentation
-
-Documentation for the CLI client and all other documentation for Pangolin can be found at [docs.pangolin.net](https://docs.pangolin.net/manage/clients/install-client#pangolin-cli-linux).
+Se conserva el directorio de configuración `~/.config/pangolin` para reutilizar las cuentas y preferencias existentes.

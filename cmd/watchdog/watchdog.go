@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// WatchdogCmd returns the hidden `pangolin watchdog` command. It is
+// WatchdogCmd returns the hidden `mango watchdog` command. It is
 // spawned by the long-running client process so that DNS overrides are
 // reset if the client dies before restoring them. End users do not need
 // to invoke this directly.

@@ -34,7 +34,7 @@ func writeCodexConfig(endpoint string, auth Auth) ([]string, error) {
 	}
 
 	pangolin := map[string]interface{}{
-		"name":     "Pangolin AI Gateway",
+		"name":     "Mango AI Gateway",
 		"base_url": endpoint + "/v1",
 		"wire_api": "responses",
 	}

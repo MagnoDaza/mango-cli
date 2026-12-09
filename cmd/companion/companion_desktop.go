@@ -69,7 +69,7 @@ func companionEnableMain(cmd *cobra.Command, args []string) error {
 	}
 
 	logger.Success("Companion mode enabled")
-	logger.Info("This takes effect on the next pangolin command.")
+	logger.Info("This takes effect on the next mango command.")
 	if companion.RequiredDesktopAppVersion() != "" {
 		clientName := companion.PlatformProviderName()
 		logger.Info("Companion mode requires %s version %s or later.", clientName, companion.RequiredDesktopAppVersion())
@@ -89,7 +89,7 @@ func companionDisableMain(cmd *cobra.Command, args []string) error {
 	}
 
 	logger.Success("Companion mode disabled")
-	logger.Info("This takes effect on the next pangolin command.")
+	logger.Info("This takes effect on the next mango command.")
 	return nil
 }
 
