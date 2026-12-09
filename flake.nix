@@ -21,10 +21,10 @@
       in rec {
         mango-cli = pkgs.buildGoModule (finalAttrs: {
           pname = "mango-cli";
-          version = "0.24.2";
+          version = "0.24.3";
           src = ./.;
 
-          vendorHash = "sha256-Rvz3klZtb3Q7T5Ud5PAklbfuyNJFA7AK9OSSfxNDpAQ=";
+          vendorHash = "sha256-1nZCbrb5ZkujxTiBejvayEmFjBGT1NJBksHvjVtPQ8k=";
 
           ldflags = [
             "-s"

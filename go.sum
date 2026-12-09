@@ -1,7 +1,7 @@
 github.com/MagnoDaza/mango-newt v1.22.2 h1:21iPoxBarhaejZ/n5ziLs5BnKtQG20ejpZfJsXXzUXQ=
 github.com/MagnoDaza/mango-newt v1.22.2/go.mod h1:elFS61M90NoPS6UBzeNAgpo10ZBbgFkM+QauRtqPB7s=
-github.com/MagnoDaza/mango-olm v1.11.1 h1:7O8yjgii0Wq4t/SfuRi9NCuXjX08Gy2KDguQQZXXajw=
-github.com/MagnoDaza/mango-olm v1.11.1/go.mod h1:0Kv9xR5LVtbA2D6TL2xyBokJhQCTX2OvbKtmPZwygas=
+github.com/MagnoDaza/mango-olm v1.11.2 h1:b+AQbOzaILa4vS9D9pMxNtGGdCK9fw/efHLC4V5KDac=
+github.com/MagnoDaza/mango-olm v1.11.2/go.mod h1:0Kv9xR5LVtbA2D6TL2xyBokJhQCTX2OvbKtmPZwygas=
 github.com/MakeNowJust/heredoc v1.0.0 h1:cXCdzVdstXyiTqTvfqk9SDHpKNjxuom+DOlyEeQ4pzQ=
 github.com/MakeNowJust/heredoc v1.0.0/go.mod h1:mG5amYoWBHf8vpLOuehzbGGw0EHxpZZ6lCpQ4fNJ8LE=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
