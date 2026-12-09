@@ -1,3 +1,7 @@
+github.com/MagnoDaza/mango-newt v1.22.2 h1:21iPoxBarhaejZ/n5ziLs5BnKtQG20ejpZfJsXXzUXQ=
+github.com/MagnoDaza/mango-newt v1.22.2/go.mod h1:elFS61M90NoPS6UBzeNAgpo10ZBbgFkM+QauRtqPB7s=
+github.com/MagnoDaza/mango-olm v1.11.1 h1:7O8yjgii0Wq4t/SfuRi9NCuXjX08Gy2KDguQQZXXajw=
+github.com/MagnoDaza/mango-olm v1.11.1/go.mod h1:0Kv9xR5LVtbA2D6TL2xyBokJhQCTX2OvbKtmPZwygas=
 github.com/MakeNowJust/heredoc v1.0.0 h1:cXCdzVdstXyiTqTvfqk9SDHpKNjxuom+DOlyEeQ4pzQ=
 github.com/MakeNowJust/heredoc v1.0.0/go.mod h1:mG5amYoWBHf8vpLOuehzbGGw0EHxpZZ6lCpQ4fNJ8LE=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
@@ -80,10 +84,6 @@ github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f h1:Y/CXytFA4m6
 github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f/go.mod h1:vw97MGsxSvLiUE2X8qFplwetxpGLQrlU1Q9AUEIzCaM=
 github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeORc=
 github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
-github.com/fosrl/newt v1.22.1 h1:UwFMCSo5tK/Z9TJxplphDGliL34cIHKuSiJwNagwhJI=
-github.com/fosrl/newt v1.22.1/go.mod h1:elFS61M90NoPS6UBzeNAgpo10ZBbgFkM+QauRtqPB7s=
-github.com/fosrl/olm v1.11.0 h1:HoP1qfovkb64rm/CB94HirDOH2Cl4134zzQwQ62Ryzw=
-github.com/fosrl/olm v1.11.0/go.mod h1:0Kv9xR5LVtbA2D6TL2xyBokJhQCTX2OvbKtmPZwygas=
 github.com/frankban/quicktest v1.14.6 h1:7Xjx+VpznH+oBnejlPUj8oUpdxnVs4f8XU8WnHkI4W8=
 github.com/frankban/quicktest v1.14.6/go.mod h1:4ptaffx2x8+WTWXmUCuVU6aPUX1/Mz7zb5vbUoiM6w0=
 github.com/fsnotify/fsnotify v1.10.1 h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=

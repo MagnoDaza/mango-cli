@@ -167,9 +167,7 @@ require (
 	software.sslmate.com/src/go-pkcs12 v0.7.4 // indirect
 )
 
-// If changes to Olm or Newt are required, use these
-// replace directives during development.
-//
-// replace github.com/fosrl/olm => ../olm
+// Use the Mango forks of olm and newt (same module paths, Mango branding).
+replace github.com/fosrl/olm => github.com/MagnoDaza/mango-olm v1.11.1
 
-// replace github.com/fosrl/newt => ../newt
+replace github.com/fosrl/newt => github.com/MagnoDaza/mango-newt v1.22.2
