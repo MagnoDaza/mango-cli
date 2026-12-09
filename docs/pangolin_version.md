@@ -4,8 +4,6 @@ Print the version number
 
 ### Synopsis
 
-Print the version number and check for updates
-
 ```
 pangolin version [flags]
 ```

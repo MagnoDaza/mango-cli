@@ -20,13 +20,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-type HostingOption string
-
-const (
-	HostingOptionCloud      HostingOption = "cloud"
-	HostingOptionSelfHosted HostingOption = "self-hosted"
-)
-
 type LoginTarget string
 
 const (
@@ -203,7 +196,7 @@ func LoginCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "login [hostname]",
 		Short: "Login to Pangolin",
-		Long:  "Interactive login to select your hosting option and configure access.",
+		Long:  "Log in to your Pangolin server. Provide a hostname or follow the prompts.",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if err := cobra.MaximumNArgs(1)(cmd, args); err != nil {
 				return err
@@ -289,14 +282,14 @@ func loginMain(cmd *cobra.Command, opts *LoginCmdOpts) error {
 	accountStore := config.AccountStoreFromContext(cmd.Context())
 	cfg := config.ConfigFromContext(cmd.Context())
 
-	hostname := opts.Hostname
+	hostname := strings.TrimSpace(opts.Hostname)
 	knownEmail := ""
 
 	// If we're already logged into an account and no explicit hostname was
 	// given, ask whether to log back into the same account (reusing its
 	// server URL) or a different one.
 	if hostname == "" {
-		if activeAccount, err := accountStore.ActiveAccount(); err == nil && activeAccount != nil {
+		if activeAccount, err := accountStore.ActiveAccount(); err == nil && activeAccount != nil && strings.TrimSpace(activeAccount.Host) != "" {
 			target, err := promptLoginTarget(activeAccount)
 			if err != nil {
 				logger.Error("Error: %v", err)
@@ -310,20 +303,19 @@ func loginMain(cmd *cobra.Command, opts *LoginCmdOpts) error {
 		}
 	}
 
-	// If hostname was provided, skip hosting option selection
 	if hostname == "" {
-		var hostingOption HostingOption
-
-		// First question: select hosting option
 		form := huh.NewForm(
 			huh.NewGroup(
-				huh.NewSelect[HostingOption]().
-					Title("Select your hosting option").
-					Options(
-						huh.NewOption("Pangolin Cloud (app.pangolin.net)", HostingOptionCloud),
-						huh.NewOption("Self-hosted or Dedicated instance", HostingOptionSelfHosted),
-					).
-					Value(&hostingOption),
+				huh.NewInput().
+					Title("Enter your Pangolin server URL").
+					Placeholder("https://your-instance.example.com").
+					Value(&hostname).
+					Validate(func(input string) error {
+						if strings.TrimSpace(input) == "" {
+							return errors.New("server URL is required")
+						}
+						return nil
+					}),
 			),
 		)
 
@@ -331,30 +323,10 @@ func loginMain(cmd *cobra.Command, opts *LoginCmdOpts) error {
 			logger.Error("Error: %v", err)
 			return err
 		}
-
-		// If self-hosted, prompt for hostname
-		if hostingOption == HostingOptionSelfHosted {
-			hostnameForm := huh.NewForm(
-				huh.NewGroup(
-					huh.NewInput().
-						Title("Enter hostname URL").
-						Placeholder("https://your-instance.example.com").
-						Value(&hostname),
-				),
-			)
-
-			if err := hostnameForm.Run(); err != nil {
-				logger.Error("Error: %v", err)
-				return err
-			}
-		} else {
-			// For cloud, set the default hostname
-			hostname = "app.pangolin.net"
-		}
 	}
 
 	// Normalize hostname (preserve protocol, remove trailing slash)
-	hostname = strings.TrimSuffix(hostname, "/")
+	hostname = strings.TrimSuffix(strings.TrimSpace(hostname), "/")
 
 	// If no protocol specified, default to https
 	if !strings.HasPrefix(hostname, "http://") && !strings.HasPrefix(hostname, "https://") {

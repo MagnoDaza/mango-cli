@@ -4,7 +4,7 @@ Login to Pangolin
 
 ### Synopsis
 
-Interactive login to select your hosting option and configure access.
+Log in to your Pangolin server. Provide a hostname or follow the prompts.
 
 ```
 pangolin auth login [hostname] [flags]

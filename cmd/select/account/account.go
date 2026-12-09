@@ -99,7 +99,7 @@ func accountMain(cmd *cobra.Command, opts *AccountCmdOpts) error {
 	accountStore.ActiveUserID = selectedAccount.UserID
 
 	// Update API client base URL and token from account
-	apiBaseURL := selectedAccount.Host
+	apiBaseURL := strings.TrimSpace(selectedAccount.Host)
 	if apiBaseURL != "" {
 		// Ensure it has /api/v1 suffix
 		if !strings.HasSuffix(apiBaseURL, "/api/v1") {
@@ -109,8 +109,8 @@ func accountMain(cmd *cobra.Command, opts *AccountCmdOpts) error {
 				apiBaseURL = apiBaseURL + "api/v1"
 			}
 		}
-		apiClient.SetBaseURL(apiBaseURL)
 	}
+	apiClient.SetBaseURL(apiBaseURL)
 	apiClient.SetToken(selectedAccount.SessionToken)
 
 	if err := accountStore.Save(); err != nil {

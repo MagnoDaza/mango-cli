@@ -1,16 +1,13 @@
 package utils
 
-import (
-	"strings"
-)
-
-const defaultHostname = "app.pangolin.net"
+import "strings"
 
 // FormatHostnameBaseURL returns the hostname formatted as a base URL (with protocol, without /api/v1).
 // This is useful for constructing URLs to the web interface.
 func FormatHostnameBaseURL(hostname string) string {
+	hostname = strings.TrimSpace(hostname)
 	if hostname == "" {
-		hostname = defaultHostname
+		return ""
 	}
 
 	// Ensure hostname has protocol

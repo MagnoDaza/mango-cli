@@ -1,9 +1,9 @@
 #!/bin/sh
 
-# Get Pangolin - Cross-platform installation script
-# Usage: curl -fsSL https://raw.githubusercontent.com/fosrl/cli/refs/heads/main/get-cli.sh | sh
+# Get Pangolin - Install an upstream GitHub release
+# Usage: sh ./get-cli.sh
 #
-# Options (pass after `sh -s --`, e.g. `... | sh -s -- --version 0.21.0`):
+# Options (e.g. `sh ./get-cli.sh --version 0.21.0`):
 #   --version <version>  Install a specific release instead of the latest.
 #                        Can also be set with PANGOLIN_CLI_VERSION.
 #   --path <file>        Install to this exact path.
@@ -18,7 +18,7 @@ NC='\033[0m' # No Color
 
 # GitHub repository info
 REPO="fosrl/cli"
-RELEASE_API_URL="https://api.fossorial.io/api/v1/versions/cli"
+RELEASE_API_URL="https://api.github.com/repos/${REPO}/releases"
 
 # Output helpers
 print_status() {
@@ -46,31 +46,30 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 
-# Fetch the latest release info (version and asset checksums) from the
-# Fossorial API into RELEASE_INFO. Returns 1 if it isn't available.
+# Fetch the GitHub release metadata for the selected release, if available.
 RELEASE_INFO=""
 fetch_release_info() {
     if command -v curl >/dev/null 2>&1; then
-        RELEASE_INFO=$(curl -fsSL "$RELEASE_API_URL" 2>/dev/null || true)
+        RELEASE_INFO=$(curl -fsSL "${RELEASE_API_URL}/$1" 2>/dev/null || true)
     else
-        RELEASE_INFO=$(wget -qO- "$RELEASE_API_URL" 2>/dev/null || true)
+        RELEASE_INFO=$(wget -qO- "${RELEASE_API_URL}/$1" 2>/dev/null || true)
     fi
-    RELEASE_INFO=$(printf '%s' "$RELEASE_INFO" | tr -d '\n\r')
-    [ -n "$RELEASE_INFO" ]
 }
 
-# latestVersion from RELEASE_INFO, without a leading "v". Parsed without jq.
+# Read the release tag from GitHub's formatted JSON.
 release_info_version() {
-    printf '%s' "$RELEASE_INFO" |
-        sed -n 's/.*"latestVersion"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' |
-        sed 's/^v//'
+    printf '%s\n' "$RELEASE_INFO" |
+        sed -n 's/^  "tag_name": "\([0-9A-Za-z.+-][0-9A-Za-z.+-]*\)",*$/\1/p'
 }
 
-# Published sha256 of a release asset from RELEASE_INFO, or nothing.
+# Read the digest from the asset object matching the exact download URL.
 release_info_digest() {
-    asset_re=$(printf '%s' "$1" | sed 's/[][\.*^$/]/\\&/g')
-    printf '%s' "$RELEASE_INFO" |
-        sed -n "s/.*\"${asset_re}\"[[:space:]]*:[[:space:]]*\"\([0-9a-f]\{64\}\)\".*/\1/p"
+    printf '%s\n' "$RELEASE_INFO" | awk -F '"' -v url="${BASE_URL}/$1" '
+        /^    \{$/ { asset_url = digest = "" }
+        /^      "browser_download_url":/ { asset_url = $4 }
+        /^      "digest":/ && $4 ~ /^sha256:[0-9a-f]+$/ && length($4) == 71 { digest = substr($4, 8) }
+        /^    \}/ && asset_url == url && digest != "" { print digest; exit }
+    '
 }
 
 # sha256 of a file, with whichever tool this system has.
@@ -90,7 +89,7 @@ sha256_of() {
 
 # Check a downloaded file against the checksum published for its release
 # asset. Exits on a mismatch; warns and carries on when there's no published
-# checksum (pinned older version, or the API was unreachable).
+# checksum (some releases lack digests, or the API was unreachable).
 verify_checksum() {
     checksum_file="$1"
     checksum_asset="$2"
@@ -208,17 +207,8 @@ parse_args() {
     done
 }
 
-# Set VERSION and BASE_URL for the release to install: the requested version,
-# else the latest from the Fossorial API, else GitHub's latest release (which
-# is a plain redirect, not a rate-limited GitHub API call). RELEASE_INFO is
-# cleared unless it describes the chosen version, so its checksums are only
-# ever used for the release they belong to.
+# Set VERSION and BASE_URL for a requested release or GitHub's latest release.
 resolve_release() {
-    latest=""
-    if fetch_release_info; then
-        latest=$(release_info_version)
-    fi
-
     if [ -n "$REQUESTED_VERSION" ]; then
         VERSION=$(printf '%s' "$REQUESTED_VERSION" | sed 's/^v//')
         case "$VERSION" in
@@ -229,20 +219,17 @@ resolve_release() {
         esac
         print_status "Requested version: v${VERSION}"
         BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
-        if [ "$VERSION" != "$latest" ]; then
-            RELEASE_INFO=""
-        fi
+        fetch_release_info "tags/${VERSION}"
         return
     fi
 
-    if [ -n "$latest" ]; then
-        VERSION="$latest"
+    fetch_release_info latest
+    VERSION=$(release_info_version)
+    if [ -n "$VERSION" ]; then
         print_status "Latest version: v${VERSION}"
         BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
     else
-        VERSION=""
         RELEASE_INFO=""
-        print_warning "Could not get the latest version from ${RELEASE_API_URL}"
         print_warning "Falling back to the latest release on GitHub"
         BASE_URL="https://github.com/${REPO}/releases/latest/download"
     fi
@@ -418,7 +405,6 @@ verify_installation() {
 
     if [ -x "$pangolin_path" ]; then
         print_status "Installation successful!"
-        print_status "pangolin version: $("$pangolin_path" version 2>/dev/null || printf 'unknown')"
         return 0
     else
         print_error "Installation failed. Binary not found or not executable."
@@ -480,7 +466,6 @@ main() {
     if [ -n "$CUSTOM_PATH" ]; then
         if [ -x "$CUSTOM_PATH" ]; then
             print_status "Installation successful!"
-            print_status "pangolin version: $("$CUSTOM_PATH" version 2>/dev/null || printf 'unknown')"
             print_status "Pangolin is ready to use!"
         else
             print_error "Installation failed. Binary not found or not executable at ${CUSTOM_PATH}."

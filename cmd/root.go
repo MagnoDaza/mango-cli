@@ -24,7 +24,6 @@ import (
 	"github.com/fosrl/cli/cmd/ssh"
 	"github.com/fosrl/cli/cmd/status"
 	"github.com/fosrl/cli/cmd/up"
-	"github.com/fosrl/cli/cmd/update"
 	"github.com/fosrl/cli/cmd/version"
 	"github.com/fosrl/cli/cmd/watchdog"
 	"github.com/fosrl/cli/internal/api"
@@ -32,7 +31,6 @@ import (
 	"github.com/fosrl/cli/internal/config"
 	"github.com/fosrl/cli/internal/logger"
 	"github.com/fosrl/cli/internal/notice"
-	versionpkg "github.com/fosrl/cli/internal/version"
 	"github.com/spf13/cobra"
 )
 
@@ -89,7 +87,6 @@ func RootCommand(initResources bool) (*cobra.Command, error) {
 	cmd.AddCommand(service.ServiceCmd())
 	cmd.AddCommand(ssh.SSHCmd())
 	cmd.AddCommand(scp.SCPCmd())
-	cmd.AddCommand(update.UpdateCmd())
 	cmd.AddCommand(version.VersionCmd())
 	cmd.AddCommand(login.LoginCmd())
 	cmd.AddCommand(logout.LogoutCmd())
@@ -146,7 +143,7 @@ func commandNeedsCompanionReady(cmd *cobra.Command) bool {
 
 func commandExemptFromCompanionReady(cmd *cobra.Command) bool {
 	switch cmd.Name() {
-	case "version", "update", "login", "logout", "account", "org":
+	case "login", "logout", "account", "org":
 		return true
 	}
 
@@ -219,6 +216,10 @@ func initAuthContext(ctx context.Context, cfg *config.Config) (context.Context, 
 }
 
 func mainCommandPreRun(cmd *cobra.Command, args []string) error {
+	if cmd.Name() == "version" {
+		return nil
+	}
+
 	cfg := config.ConfigFromContext(cmd.Context())
 	if cfg == nil {
 		return fmt.Errorf("configuration not loaded")
@@ -242,34 +243,13 @@ func mainCommandPreRun(cmd *cobra.Command, args []string) error {
 			return err
 		}
 		cmd.SetContext(ctx)
-		cfg = config.ConfigFromContext(ctx)
 
 		if commandNeedsCompanionReady(cmd) {
 			if err := companion.GuardReady(ctx); err != nil {
 				return err
 			}
 		}
-	}
-
-	// Skip update checks when running self-update or companion commands.
-	cmdName := cmd.Name()
-	if cmdName == "update" || !commandNeedsAuthInit(cmd) {
-		logger.Debug("Skipping update check for %q command", cmdName)
-		return nil
-	}
-
-	ensureRuntimeDirs(cfg)
-
-	// Check for updates asynchronously
-	if !cfg.DisableUpdateCheck {
-		logger.Debug("Starting update check for %q command", cmdName)
-		versionpkg.CheckForUpdateAsync(func(release *versionpkg.GitHubRelease) {
-			logger.Warning("A new version is available: %s (current: %s)", release.TagName, versionpkg.Version)
-			logger.Info("Run 'pangolin update' to update to the latest version")
-			fmt.Println()
-		})
-	} else {
-		logger.Debug("Update check disabled by configuration")
+		ensureRuntimeDirs(cfg)
 	}
 
 	return nil

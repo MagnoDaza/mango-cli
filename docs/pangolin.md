@@ -28,6 +28,5 @@ Pangolin CLI
 * [pangolin ssh](pangolin_ssh.md)	 - Run an interactive SSH session
 * [pangolin status](pangolin_status.md)	 - Status commands
 * [pangolin up](pangolin_up.md)	 - Start a connection
-* [pangolin update](pangolin_update.md)	 - Update Pangolin CLI to the latest version
 * [pangolin version](pangolin_version.md)	 - Print the version number
 

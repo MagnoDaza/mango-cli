@@ -18,6 +18,8 @@ import (
 	yaml "go.yaml.in/yaml/v3"
 )
 
+var errMissingBaseURL = errors.New("server URL is required")
+
 // ClientConfig holds configuration for creating a new client
 type ClientConfig struct {
 	BaseURL           string
@@ -30,13 +32,6 @@ type ClientConfig struct {
 
 // NewClient creates a new API client with the provided configuration
 func NewClient(config ClientConfig) (*Client, error) {
-	baseURL := config.BaseURL
-	if baseURL == "" {
-		baseURL = "https://app.pangolin.net"
-	} else if !strings.HasPrefix(baseURL, "http") {
-		baseURL = "https://" + baseURL
-	}
-
 	var session ClientSession
 	if config.APIKey != "" {
 		session = NewIntegrationAPIKeySession()
@@ -53,7 +48,7 @@ func NewClient(config ClientConfig) (*Client, error) {
 	}
 
 	client := &Client{
-		BaseURL:    strings.TrimSuffix(baseURL, "/"),
+		BaseURL:    normalizeBaseURL(config.BaseURL),
 		AgentName:  config.AgentName,
 		Session:    session,
 		HTTPClient: &HTTPClient{Timeout: 30 * time.Second},
@@ -172,6 +167,10 @@ func (c *Client) request(method, endpoint string, payload interface{}, result in
 
 // buildURL constructs the full URL for the request
 func (c *Client) buildURL(endpoint string, opts ...RequestOptions) (string, error) {
+	if c.BaseURL == "" {
+		return "", errMissingBaseURL
+	}
+
 	// Ensure endpoint starts with /
 	if !strings.HasPrefix(endpoint, "/") {
 		endpoint = "/" + endpoint
@@ -200,10 +199,7 @@ func (c *Client) buildURL(endpoint string, opts ...RequestOptions) (string, erro
 
 // SetBaseURL updates the base URL for the client
 func (c *Client) SetBaseURL(baseURL string) {
-	if !strings.HasPrefix(baseURL, "http") {
-		baseURL = "https://" + baseURL
-	}
-	c.BaseURL = strings.TrimSuffix(baseURL, "/")
+	c.BaseURL = normalizeBaseURL(baseURL)
 }
 
 // SetToken updates the token for the client, preserving any configured
@@ -594,6 +590,10 @@ func (c *Client) GetOlmClientSettings(olmID, secret, orgID string) (*OlmClientSe
 
 // TestConnection tests the connection to the API server
 func (c *Client) TestConnection() (bool, error) {
+	if c.BaseURL == "" {
+		return false, nil
+	}
+
 	// Create a temporary client with shorter timeout for connection test
 	testClient := &http.Client{
 		Timeout: 10 * time.Second,
@@ -623,6 +623,10 @@ func (c *Client) TestConnection() (bool, error) {
 // Returns true if status is 200-299, 401, or 403 (server is up)
 // Returns false with error if server is unreachable or returns other status codes
 func (c *Client) CheckHealth() (bool, error) {
+	if c.BaseURL == "" {
+		return false, errMissingBaseURL
+	}
+
 	// Create a temporary client with shorter timeout for health check
 	testClient := &http.Client{
 		Timeout: 10 * time.Second,
@@ -660,10 +664,11 @@ func (c *Client) CheckHealth() (bool, error) {
 
 // normalizeBaseURL normalizes a base URL by adding protocol if missing and trimming trailing slashes
 func normalizeBaseURL(baseURL string) string {
+	baseURL = strings.TrimSpace(baseURL)
 	if baseURL == "" {
-		baseURL = "https://app.pangolin.net"
+		return ""
 	}
-	if !strings.HasPrefix(baseURL, "http") {
+	if !strings.HasPrefix(baseURL, "http://") && !strings.HasPrefix(baseURL, "https://") {
 		baseURL = "https://" + baseURL
 	}
 	return strings.TrimSuffix(baseURL, "/")
@@ -672,6 +677,9 @@ func normalizeBaseURL(baseURL string) string {
 // buildAPIBaseURL builds the API v1 base URL, ensuring it ends with /api/v1
 func buildAPIBaseURL(baseURL string) string {
 	baseURL = normalizeBaseURL(baseURL)
+	if baseURL == "" {
+		return ""
+	}
 
 	// Ensure we're using the API v1 endpoint
 	if !strings.Contains(baseURL, "/api/v1") {
@@ -796,6 +804,9 @@ func LoginWithCookie(client *Client, req LoginRequest) (*LoginResponse, string, 
 
 	// Build URL
 	baseURL := normalizeBaseURL(client.BaseURL)
+	if baseURL == "" {
+		return nil, "", errMissingBaseURL
+	}
 	endpoint := "/api/v1/auth/login"
 	url := baseURL + endpoint
 
@@ -883,6 +894,9 @@ func StartDeviceWebAuth(client *Client, req DeviceWebAuthStartRequest) (*DeviceW
 
 	// Build URL
 	baseURL := buildAPIBaseURL(client.BaseURL)
+	if baseURL == "" {
+		return nil, errMissingBaseURL
+	}
 	endpoint := "/auth/device-web-auth/start"
 	url := baseURL + endpoint
 
@@ -947,6 +961,9 @@ func PollDeviceWebAuth(client *Client, code string) (*DeviceWebAuthPollResponse,
 
 	// Build URL
 	baseURL := buildAPIBaseURL(client.BaseURL)
+	if baseURL == "" {
+		return nil, "", errMissingBaseURL
+	}
 	endpoint := fmt.Sprintf("/auth/device-web-auth/poll/%s", code)
 	url := baseURL + endpoint
 

@@ -9,11 +9,13 @@ This client can be used with both:
 - [Pangolin Cloud](https://app.pangolin.net/auth/signup) - Quickest and easiest way to get started using Pangolin.
 - [Self-hosted Pangolin](https://docs.pangolin.net/self-host/quick-install) - Fully self-hosted Community and Enterprise editions of Pangolin.
 
-## Download & Install
+## Build the fork
 
 ```bash
-curl -fsSL https://static.pangolin.net/get-cli.sh | bash
+make build
 ```
+
+The executable is written to `bin/pangolin`.
 
 - [All Versions](https://github.com/fosrl/cli/releases) - The releases section of this repository contains release notes and download artifacts for the latest version and all older versions.
 
